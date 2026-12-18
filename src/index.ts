@@ -1,8 +1,11 @@
 import 'dotenv/config'
 
 import Fastify from 'fastify'
+
 import jwt from '@fastify/jwt'
 import websocket from '@fastify/websocket'
+import cors from '@fastify/cors'
+
 import { createHash, createPublicKey, randomUUID, timingSafeEqual } from 'node:crypto'
 import { exportJWK, importPKCS8, importSPKI, type JWK, SignJWT } from 'jose'
 import { WebSocket } from 'ws'
@@ -63,6 +66,12 @@ const app = Fastify({
     level: 'info',
     redact: ['req.headers.authorization', 'req.url']
   }
+})
+
+await app.register(cors, {
+  origin: config.appUrl!,
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 })
 
 await app.register(jwt, { secret: config.jwtSecret })
